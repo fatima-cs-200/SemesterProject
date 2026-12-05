@@ -1,7 +1,6 @@
+import order from "../../model/oder.js";
 
-import Order from "../../model/Order.js";
-
-// Add Order
+//Add Order
 export const addOrder = async (req, res) => {
     try {
         const orderCreated = await Order.create(req.body);
@@ -16,7 +15,7 @@ export const addOrder = async (req, res) => {
     }
 };
 
-// Get All Orders
+//Get all Orders 
 export const getAllOrders = async (req, res) => {
     try {
         const orders = await Order.find()
@@ -28,26 +27,6 @@ export const getAllOrders = async (req, res) => {
         return res.status(200).json({ orders });
     } catch (error) {
         console.error("Get Orders Error:", error);
-        return res.status(500).json({ message: error.message });
-    }
-};
-
-// Get Order By ID
-export const getOrderById = async (req, res) => {
-    try {
-        const order = await Order.findById(req.params.id)
-            .populate("user")
-            .populate("items.product")
-            .populate("address")
-            .populate("payment");
-
-        if (!order) {
-            return res.status(404).json({ message: "Order not found." });
-        }
-
-        return res.status(200).json({ order });
-    } catch (error) {
-        console.error("Get Order Error:", error);
         return res.status(500).json({ message: error.message });
     }
 };

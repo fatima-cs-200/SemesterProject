@@ -16,7 +16,7 @@ export const addCategory = async (req, res) => {
     }
 };
 
-// Get All Categories
+
 export const getAllCategories = async (req, res) => {
     try {
         const categories = await Category.find().populate("parentCategory");
