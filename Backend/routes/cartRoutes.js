@@ -1,5 +1,8 @@
 
 import express from "express";
+import { adminOnly, ownerOrAdmin, protect, setOwner } from "../middleware/auth.js";
+import { validateObjectId } from "../middleware/validate.js";
+import Cart from "../model/Cart.js";
 
 import {
     addCart,
@@ -11,10 +14,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", addCart);
-router.get("/", getAllCarts);
-router.get("/:id", getCartById);
-router.put("/:id", updateCart);
-router.delete("/:id", deleteCart);
+router.post("/", protect, setOwner(), addCart);
+router.get("/", protect, adminOnly, getAllCarts);
+router.get("/:id", protect, validateObjectId(), ownerOrAdmin(Cart), getCartById);
+router.put("/:id", protect, validateObjectId(), ownerOrAdmin(Cart), updateCart);
+router.delete("/:id", protect, validateObjectId(), ownerOrAdmin(Cart), deleteCart);
 
 export default router;

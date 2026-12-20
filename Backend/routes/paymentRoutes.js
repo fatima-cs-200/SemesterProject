@@ -1,5 +1,8 @@
 
 import express from "express";
+import { adminOnly, ownerOrAdmin, protect, setOwner } from "../middleware/auth.js";
+import { validateObjectId } from "../middleware/validate.js";
+import Payment from "../model/Payment.js";
 
 import {
     addPayment,
@@ -11,10 +14,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", addPayment);
-router.get("/", getAllPayments);
-router.get("/:id", getPaymentById);
-router.put("/:id", updatePayment);
-router.delete("/:id", deletePayment);
+router.post("/", protect, setOwner(), addPayment);
+router.get("/", protect, adminOnly, getAllPayments);
+router.get("/:id", protect, validateObjectId(), ownerOrAdmin(Payment), getPaymentById);
+router.put("/:id", protect, adminOnly, validateObjectId(), updatePayment);
+router.delete("/:id", protect, adminOnly, validateObjectId(), deletePayment);
 
 export default router;

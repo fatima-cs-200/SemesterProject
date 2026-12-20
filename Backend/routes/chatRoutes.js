@@ -1,5 +1,8 @@
 
 import express from "express";
+import { adminOnly, ownerOrAdmin, protect, setOwner } from "../middleware/auth.js";
+import { validateObjectId } from "../middleware/validate.js";
+import Chat from "../model/Chat.js";
 
 import {
     addChat,
@@ -11,10 +14,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", addChat);
-router.get("/", getAllChats);
-router.get("/:id", getChatById);
-router.put("/:id", updateChat);
-router.delete("/:id", deleteChat);
+router.post("/", protect, setOwner(), addChat);
+router.get("/", protect, adminOnly, getAllChats);
+router.get("/:id", protect, validateObjectId(), ownerOrAdmin(Chat), getChatById);
+router.put("/:id", protect, validateObjectId(), ownerOrAdmin(Chat), updateChat);
+router.delete("/:id", protect, validateObjectId(), ownerOrAdmin(Chat), deleteChat);
 
 export default router;

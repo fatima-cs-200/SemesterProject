@@ -1,4 +1,5 @@
 import express from "express";
+import { adminOnly, protect } from "../middleware/auth.js";
 
 import {
     addProduct,
@@ -12,10 +13,10 @@ import { createProductSchema, updateProductSchema } from "../validators/productV
 
 const router = express.Router();
 
-router.post("/", validateBody(createProductSchema), addProduct);
+router.post("/", protect, adminOnly, validateBody(createProductSchema), addProduct);
 router.get("/", getAllProducts);
 router.get("/:id", validateObjectId(), getProductById);
-router.put("/:id", validateObjectId(), validateBody(updateProductSchema), updateProduct);
-router.delete("/:id", validateObjectId(), deleteProduct);
+router.put("/:id", protect, adminOnly, validateObjectId(), validateBody(updateProductSchema), updateProduct);
+router.delete("/:id", protect, adminOnly, validateObjectId(), deleteProduct);
 
 export default router;

@@ -2,10 +2,10 @@
 import User from "../../model/User.js";
 import bcrypt from "bcryptjs";
 
-// Add User
+// Add User (admin only, see routes)
 export const addUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password, gender, role, profileImage } = req.body;
 
         if (!name || !email || !password) {
             return res.status(400).json({
@@ -13,7 +13,7 @@ export const addUser = async (req, res) => {
             });
         }
 
-        const userExist = await User.findOne({ email });
+        const userExist = await User.findOne({ email: String(email).toLowerCase().trim() });
 
         if (userExist) {
             return res.status(409).json({
@@ -21,10 +21,15 @@ export const addUser = async (req, res) => {
             });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = await bcrypt.hash(password, 12);
 
+        // Only known fields are accepted (no spreading req.body)
         const userCreated = await User.create({
-            ...req.body,
+            name,
+            email,
+            gender,
+            profileImage,
+            role: role === "Admin" ? "Admin" : "User",
             password: hashedPassword
         });
 
@@ -73,24 +78,36 @@ export const getUserById = async (req, res) => {
     }
 };
 
-// Update User
+// Update User (the account owner or an admin, see routes)
 export const updateUser = async (req, res) => {
     try {
-        const updateData = { ...req.body };
+        const isAdmin = req.user.role === "Admin";
+
+        // Normal users can change only these. Admins can also change role, status and password.
+        const allowed = isAdmin
+            ? ["name", "gender", "profileImage", "role", "isActive", "password"]
+            : ["name", "gender", "profileImage"];
+
+        const updateData = {};
+        for (const key of allowed) {
+            if (req.body[key] !== undefined) updateData[key] = req.body[key];
+        }
 
         if (updateData.password) {
-            updateData.password = await bcrypt.hash(updateData.password, 10);
+            updateData.password = await bcrypt.hash(updateData.password, 12);
         }
 
-        const userUpdated = await User.findByIdAndUpdate(
-            req.params.id,
-            updateData,
-            { new: true, runValidators: true }
-        ).select("-password");
+        const user = await User.findById(req.params.id);
 
-        if (!userUpdated) {
+        if (!user) {
             return res.status(404).json({ message: "User not found." });
         }
+
+        user.set(updateData);
+        await user.save();
+
+        const userUpdated = user.toObject();
+        delete userUpdated.password;
 
         return res.status(200).json({
             message: "User updated successfully.",

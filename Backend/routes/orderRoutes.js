@@ -1,5 +1,8 @@
 
 import express from "express";
+import { adminOnly, ownerOrAdmin, protect, setOwner } from "../middleware/auth.js";
+import { validateObjectId } from "../middleware/validate.js";
+import Order from "../model/Order.js";
 
 import {
     addOrder,
@@ -11,10 +14,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", addOrder);
-router.get("/", getAllOrders);
-router.get("/:id", getOrderById);
-router.put("/:id", updateOrder);
-router.delete("/:id", deleteOrder);
+router.post("/", protect, setOwner(), addOrder);
+router.get("/", protect, adminOnly, getAllOrders);
+router.get("/:id", protect, validateObjectId(), ownerOrAdmin(Order), getOrderById);
+router.put("/:id", protect, adminOnly, validateObjectId(), updateOrder);
+router.delete("/:id", protect, adminOnly, validateObjectId(), deleteOrder);
 
 export default router;

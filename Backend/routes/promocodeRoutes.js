@@ -1,5 +1,7 @@
 
 import express from "express";
+import { adminOnly, protect } from "../middleware/auth.js";
+import { validateObjectId } from "../middleware/validate.js";
 
 import {
     addPromoCode,
@@ -11,10 +13,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", addPromoCode);
-router.get("/", getAllPromoCodes);
-router.get("/:id", getPromoCodeById);
-router.put("/:id", updatePromoCode);
-router.delete("/:id", deletePromoCode);
+router.post("/", protect, adminOnly, addPromoCode);
+router.get("/", protect, adminOnly, getAllPromoCodes);
+router.get("/:id", protect, adminOnly, validateObjectId(), getPromoCodeById);
+router.put("/:id", protect, adminOnly, validateObjectId(), updatePromoCode);
+router.delete("/:id", protect, adminOnly, validateObjectId(), deletePromoCode);
 
 export default router;
